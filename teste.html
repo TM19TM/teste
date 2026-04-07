@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Caixa</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    h1 { margin-bottom: 10px; }
+    .container { max-width: 700px; margin: auto; }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-weight: bold; margin-bottom: 4px; }
+    input[type="text"], input[type="number"] { width: 100%; padding: 8px; box-sizing: border-box; }
+    button { padding: 10px 16px; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    th, td { padding: 8px; border: 1px solid #ccc; text-align: left; }
+    .total { text-align: right; font-size: 1.1rem; margin-top: 12px; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Sistema de Caixa</h1>
+    <div class="field">
+      <label for="productName">Produto</label>
+      <input type="text" id="productName" placeholder="Nome do produto">
+    </div>
+    <div class="field">
+      <label for="productPrice">Preço (R$)</label>
+      <input type="number" id="productPrice" step="0.01" min="0" placeholder="0.00">
+    </div>
+    <div class="field">
+      <label for="productQuantity">Quantidade</label>
+      <input type="number" id="productQuantity" min="1" value="1">
+    </div>
+    <div class="actions">
+      <button id="addItem">Adicionar item</button>
+      <button id="clearCart">Limpar carrinho</button>
+    </div>
+
+    <table id="cartTable">
+      <thead>
+        <tr>
+          <th>Produto</th>
+          <th>Preço</th>
+          <th>Quantidade</th>
+          <th>Subtotal</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <div class="total">
+      Total: R$ <span id="totalValue">0.00</span>
+    </div>
+
+    <div class="field">
+      <label for="paymentAmount">Pagamento (R$)</label>
+      <input type="number" id="paymentAmount" step="0.01" min="0" placeholder="0.00">
+    </div>
+    <div class="field">
+      <button id="calculateChange">Calcular troco</button>
+    </div>
+    <div class="total">
+      Troco: R$ <span id="changeValue">0.00</span>
+    </div>
+  </div>
+
+  <script>
+    const cart = [];
+    const productName = document.getElementById('productName');
+    const productPrice = document.getElementById('productPrice');
+    const productQuantity = document.getElementById('productQuantity');
+    const cartTableBody = document.querySelector('#cartTable tbody');
+    const totalValue = document.getElementById('totalValue');
+    const paymentAmount = document.getElementById('paymentAmount');
+    const changeValue = document.getElementById('changeValue');
+
+    function formatMoney(value) {
+      return Number(value).toFixed(2);
+    }
+
+    function updateCart() {
+      cartTableBody.innerHTML = '';
+      let total = 0;
+
+      cart.forEach(item => {
+        const subtotal = item.price * item.quantity;
+        total += subtotal;
+
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${item.name}</td>
+          <td>R$ ${formatMoney(item.price)}</td>
+          <td>${item.quantity}</td>
+          <td>R$ ${formatMoney(subtotal)}</td>
+        `;
+        cartTableBody.appendChild(row);
+      });
+
+      totalValue.textContent = formatMoney(total);
+    }
+
+    function addItem() {
+      const name = productName.value.trim();
+      const price = parseFloat(productPrice.value);
+      const quantity = parseInt(productQuantity.value, 10);
+
+      if (!name || isNaN(price) || price <= 0 || isNaN(quantity) || quantity <= 0) {
+        alert('Preencha nome, preço e quantidade válidos.');
+        return;
+      }
+
+      cart.push({ name, price, quantity });
+      updateCart();
+      productName.value = '';
+      productPrice.value = '';
+      productQuantity.value = '1';
+      paymentAmount.value = '';
+      changeValue.textContent = '0.00';
+    }
+
+    function clearCart() {
+      cart.length = 0;
+      updateCart();
+      paymentAmount.value = '';
+      changeValue.textContent = '0.00';
+    }
+
+    function calculateChange() {
+      const payment = parseFloat(paymentAmount.value);
+      const total = parseFloat(totalValue.textContent);
+      if (isNaN(payment) || payment < 0) {
+        alert('Informe um valor de pagamento válido.');
+        return;
+      }
+      const change = payment - total;
+      changeValue.textContent = formatMoney(change >= 0 ? change : 0);
+    }
+
+    document.getElementById('addItem').addEventListener('click', addItem);
+    document.getElementById('clearCart').addEventListener('click', clearCart);
+    document.getElementById('calculateChange').addEventListener('click', calculateChange);
+  </script>
+</body>
+</html>
+
